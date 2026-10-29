@@ -2,6 +2,7 @@ export const COMPONENTS_PATH = '/src/components/';
 export const ROUTES_PATH = '/src/routes/';
 export const PAGE = {
   HOME: 'home',
+  BOOK_PAGE: 'book-page',
   CARD: 'card',
   ADMIN: 'admin',
 };

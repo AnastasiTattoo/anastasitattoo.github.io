@@ -1,5 +1,6 @@
 import Component from '/src/components/Component/Component.js';
 import Home from '/src/routes/Home/Home.js';
+import BookPage from '/src/routes/BookPage/BookPage.js';
 import Card from '/src/routes/Card/Card.js';
 import Admin from '/src/routes/Admin/Admin.js';
 import renderComponent from '/src/utils/renderComponent.js';
@@ -19,6 +20,8 @@ export class Router extends Component {
       default:
       case PAGE.HOME:
         return await renderComponent(Home);
+      case PAGE.BOOK_PAGE:
+        return await renderComponent(BookPage);
       case PAGE.CARD:
         return await renderComponent(Card);
       case PAGE.ADMIN:

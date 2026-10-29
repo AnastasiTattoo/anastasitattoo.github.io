@@ -1,3 +1,5 @@
+import getRandomId from '/src/utils/getRandomId.js';
+
 export class EventController {
   events = {};
 
@@ -6,7 +8,7 @@ export class EventController {
   }
 
   getRandomEventName = (name = '') => {
-    return `${name.replaceAll(' ', '')}_${parseInt(Math.random() * 1000000)}`;
+    return `${name.replaceAll(' ', '')}_${getRandomId()}`;
   }
 
   registerEvent = (eventName, event) => {
