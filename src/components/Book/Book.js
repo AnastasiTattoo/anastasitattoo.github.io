@@ -13,8 +13,12 @@ export class Book extends Component {
     const pageFlip = new St.PageFlip(bookElement, {
       width: 450,
       height: 600,
-      size: "fixed",
-      usePortrait: false,
+      size: "stretch",
+      minWidth: 240,
+      maxWidth: 900,
+      minHeight: 320,
+      maxHeight: 600,
+      usePortrait: true,
       showCover: false,
       flippingTime: 500,
       drawShadow: false,
@@ -26,18 +30,29 @@ export class Book extends Component {
     );
 
     await waitForElement("#next");
-    document.querySelector("#next")?.addEventListener("click", () => {
+    const nextButton = document.querySelector("#next");
+    nextButton?.addEventListener("click", () => {
       pageFlip.flipNext();
     });
 
     await waitForElement("#prev");
-    document.querySelector("#prev")?.addEventListener("click", () => {
+    const prevButton = document.querySelector("#prev");
+    prevButton?.addEventListener("click", () => {
       pageFlip.flipPrev();
     });
 
-    pageFlip.on("flip", (event) => {
-      console.log("Current page index:", event.data);
-    });
+    const updateNavigation = () => {
+      const currentPage = pageFlip.getCurrentPageIndex();
+      const pageCount = pageFlip.getPageCount();
+      const visiblePageCount = pageFlip.getOrientation() === "portrait" ? 1 : 2;
+
+      if (prevButton) prevButton.disabled = currentPage === 0;
+      if (nextButton) nextButton.disabled = currentPage + visiblePageCount >= pageCount;
+    };
+
+    pageFlip.on("flip", updateNavigation);
+    pageFlip.on("changeOrientation", updateNavigation);
+    updateNavigation();
   }
 
   async afterRender() {
@@ -143,12 +158,15 @@ export class Book extends Component {
         <div id="book">
           ${await this.getPages()}
         </div>
-      </div>
-
-      <div class="controls">
-        ${await renderComponent(Button, { mix: { id: "prev" }, text: "< Prev" })}
-        <span id="pageCounter"></span>
-        ${await renderComponent(Button, { mix: { id: "next" }, text: "Next >" })}
+        <div class="controls">
+          ${await renderComponent(Button, { mix: { id: "prev" }, text: `
+            <svg height="16" width="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" xml:space="preserve"><path d="m17.2 23.7 1.4-1.4L8.3 12 18.6 1.7 17.2.3 5.5 12z"/></svg>
+          `})}
+          <span id="pageCounter"></span>
+          ${await renderComponent(Button, { mix: { id: "next" }, text: `
+            <svg height="16" width="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" xml:space="preserve"><path d="m6.8 23.7-1.4-1.4L15.7 12 5.4 1.7 6.8.3 18.5 12z"/></svg>
+          `})}
+        </div>
       </div>
     `;
   }
