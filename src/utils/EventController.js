@@ -8,7 +8,12 @@ export class EventController {
   }
 
   getRandomEventName = (name = '') => {
-    return `${name.replaceAll(' ', '')}_${getRandomId()}`;
+    const praperedName = name
+    .replaceAll('\n', '').replaceAll(' ', '')
+    .replaceAll('<', '').replaceAll('>', '')
+    .replaceAll('\'', '').replaceAll('"', '')
+    .replaceAll('=', '').slice(0, 20);
+    return `${praperedName}_${getRandomId()}`;
   }
 
   registerEvent = (eventName, event) => {
@@ -28,13 +33,13 @@ export class EventController {
     delete this.events[eventName];
   }
 
-  callEvent = (eventName) => {
+  callEvent = (eventName, event) => {
     if (!this.events[eventName]) {
       console.warn(`/src/utils/EventController > callEvent [LINE 23]: No event "${eventName}" found.`);
       return;
     }
 
-    this.events[eventName]();
+    this.events[eventName](event);
   };
 };
 
