@@ -1,0 +1,88 @@
+@use '../../styles/theme' as *;
+
+.nav {
+  background-color: $bg-frame;
+  padding: 10px;
+  padding-right: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 99;
+}
+
+.links {
+  display: flex;
+  gap: 50px;
+  padding: 10px 20px;
+
+  @media (max-width: 768px) {
+    gap: 40px;
+  }
+}
+
+.link {
+  color: $accent;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+  text-decoration: none;
+  padding-block: 5px;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  width: 128px;
+  text-align: center;
+
+  @media (max-width: 768px) {
+    width: fit-content;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    border-bottom: solid 2px $accent;
+    width: 100%;
+    left: 0;
+    transform: rotateY(90deg);
+    transition: transform 0.2s ease;
+  }
+
+  &:hover {
+    color: $accent;
+
+    &::after {
+      transform: rotateY(0deg);
+    }
+  }
+
+  &:active {
+    color: $accent-dark;
+
+    &::after {
+      border-bottom-color: $accent-dark;
+    }
+  }
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.underline {
+  position: absolute;
+  bottom: -8px;
+  height: 8px;
+  width: 100%;
+  left: 0;
+  // A strip of the book's blue leather.
+  @include leather;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.35),
+    0 2px 4px rgba(0, 0, 0, 0.2);
+}

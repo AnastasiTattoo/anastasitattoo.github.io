@@ -1,0 +1,17 @@
+// Site-wide colors, shared with the book.
+$accent: #2f4f8a;
+$accent-dark: #243e6e;
+$bg-frame: #e9edf3;
+$bg-content: #f4f6f9;
+$cream: #fff4e1;
+
+$leather-texture:
+  radial-gradient(rgba(255, 255, 255, 0.07) 0.6px, transparent 1.2px) 0 0 / 5px 5px,
+  radial-gradient(rgba(0, 0, 0, 0.1) 0.6px, transparent 1.2px) 2px 3px / 7px 7px,
+  radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.14), transparent 65%);
+
+@mixin leather {
+  background:
+    $leather-texture,
+    $accent;
+}

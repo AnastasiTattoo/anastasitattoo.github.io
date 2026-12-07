@@ -1,0 +1,294 @@
+@use '../../styles/theme' as *;
+
+$book-paper: #fff9ed;
+$leather: $accent;
+$leather-dark: $accent-dark;
+$stack-light: #f4ecdb;
+$stack-line: #cdbd9f;
+
+// Speckles of different sizes overlap irregularly, giving a subtle paper grain.
+$paper-grain:
+  radial-gradient(rgba(110, 80, 40, 0.06) 0.5px, transparent 1px) 0 0 / 7px 7px,
+  radial-gradient(rgba(110, 80, 40, 0.05) 0.5px, transparent 1px) 3px 5px / 11px 11px,
+  radial-gradient(rgba(255, 255, 255, 0.5) 0.5px, transparent 1px) 5px 2px / 13px 13px;
+
+.bookWrapper {
+  position: relative;
+  width: min(960px, calc(100vw - 24px));
+  min-height: 320px;
+  margin-inline: auto;
+
+  @media (max-width: 768px) {
+    width: calc(100vw - 16px);
+  }
+
+  &[data-orientation='landscape'] {
+    // Extra bottom padding leaves room for the stacked page edges.
+    padding: 22px 28px 34px;
+    margin-bottom: 92px;
+    border-radius: 10px;
+    background:
+      // Spine: darker fold in the middle of the cover.
+      linear-gradient(to right, transparent 47%, rgba(0, 0, 0, 0.28) 49.6%, rgba(0, 0, 0, 0.4) 50%, rgba(0, 0, 0, 0.28) 50.4%, transparent 53%),
+      // Cover edges curve away from the light.
+      linear-gradient(to right, rgba(0, 0, 0, 0.25), transparent 4%, transparent 96%, rgba(0, 0, 0, 0.25)),
+      $leather-texture,
+      $leather;
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+      inset 0 2px 2px rgba(255, 255, 255, 0.18),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.3),
+      // Shadow on the table under the book.
+      0 24px 28px -20px rgba(0, 0, 0, 0.65),
+      0 12px 14px -10px rgba(0, 0, 0, 0.35);
+
+    // Keeps the page stacks (z-index: -1) above the cover background.
+    isolation: isolate;
+
+    .book {
+      position: relative;
+
+      // One stack of page edges under each half, cut off at the spine so the cover shows between them.
+      // The rounded inner corner makes the edges curve up into the spine.
+      &::before,
+      &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 50%;
+        z-index: -1;
+        background: $stack-light;
+        // Each light/line pair is one sheet edge sticking out at the side and bottom (offset = spread keeps the top flush).
+        box-shadow:
+          0 1px 0 1px $stack-light,
+          0 2px 0 2px $stack-line,
+          0 3px 0 3px $stack-light,
+          0 4px 0 4px $stack-line,
+          0 5px 0 5px $stack-light,
+          0 6px 0 6px $stack-line,
+          0 8px 6px 6px rgba(0, 0, 0, 0.25);
+      }
+
+      &::before {
+        left: 0;
+        border-bottom-right-radius: 14px 8px;
+        clip-path: inset(0 1px -30px -30px);
+      }
+
+      &::after {
+        right: 0;
+        border-bottom-left-radius: 14px 8px;
+        clip-path: inset(0 -30px -30px 1px);
+      }
+    }
+
+    // Classes added by page-flip to the pages left and right of the spine.
+    // Pages are lighter in the middle and curve down into the spine.
+    .page:global(.--left) {
+      border: none;
+      background:
+        linear-gradient(to right, rgba(120, 90, 50, 0.1), transparent 7%, transparent 72%, rgba(120, 90, 50, 0.12) 88%, rgba(80, 50, 20, 0.3) 97%, rgba(60, 35, 15, 0.45)),
+        $paper-grain,
+        $book-paper;
+    }
+
+    .page:global(.--right) {
+      border: none;
+      background:
+        linear-gradient(to left, rgba(120, 90, 50, 0.1), transparent 7%, transparent 72%, rgba(120, 90, 50, 0.12) 88%, rgba(80, 50, 20, 0.3) 97%, rgba(60, 35, 15, 0.45)),
+        $paper-grain,
+        $book-paper;
+    }
+  }
+
+  // Single-page view: a notepad with a glued leather strip on top and stacked sheets below.
+  &[data-orientation='portrait'] {
+    padding-top: 18px;
+    margin-bottom: 24px;
+
+    .book {
+      position: relative;
+      box-shadow:
+        0 2px 0 -1px $stack-light,
+        0 3px 0 -1px $stack-line,
+        0 5px 0 -2px $stack-light,
+        0 6px 0 -2px $stack-line,
+        0 8px 0 -3px $stack-light,
+        0 9px 0 -3px $stack-line,
+        0 18px 18px -12px rgba(0, 0, 0, 0.55);
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: -2px;
+        right: -2px;
+        top: -18px;
+        height: 20px;
+        z-index: 2;
+        border-radius: 3px 3px 1px 1px;
+        @include leather;
+        box-shadow:
+          inset 0 2px 2px rgba(255, 255, 255, 0.18),
+          inset 0 -2px 3px rgba(0, 0, 0, 0.35),
+          0 2px 3px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    .page {
+      border: none;
+    }
+  }
+}
+
+.book {
+  margin: 0 auto;
+}
+
+.page {
+  box-sizing: border-box;
+  padding: 20px;
+  overflow: hidden;
+  background:
+    $paper-grain,
+    $book-paper;
+  border: 1px solid #e7dcc9;
+
+  h2 {
+    font-family: Georgia, serif;
+    color: $leather;
+  }
+
+  > div {
+    max-height: 100%;
+  }
+}
+
+.pageImages {
+  display: flex;
+  flex-wrap: wrap;
+  height: 100%;
+}
+
+.imageButton,
+.imageSlot {
+  width: 50%;
+  height: 33.3333%;
+}
+
+.imageSlot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $leather;
+  font-size: 32px;
+}
+
+.imageButton {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  // A faint warm shade, like a fingerprint on the paper, instead of the global grey button hover.
+  &:hover,
+  &:focus-visible {
+    background-color: rgba(120, 90, 50, 0.07);
+  }
+
+  &:active {
+    background-color: rgba(120, 90, 50, 0.12);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+}
+
+.controls {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+
+  button {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    pointer-events: all;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    border-radius: 50%;
+    color: $cream;
+    @include leather;
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.25),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.35),
+      0 3px 6px rgba(0, 0, 0, 0.3);
+    // Stitching around the edge of the button.
+    outline: 1px dashed rgba(255, 240, 220, 0.75);
+    outline-offset: -6px;
+    -webkit-tap-highlight-color: transparent;
+
+    svg {
+      fill: currentColor;
+    }
+
+    &:hover {
+      color: $cream;
+      background-color: $leather-dark;
+    }
+
+    &:active {
+      color: $cream;
+      background-color: $leather-dark;
+      transform: translateY(1px);
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.4),
+        0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    &:focus-visible {
+      box-shadow:
+        0 0 0 3px $cream,
+        0 0 0 5px $leather;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.4;
+      transform: none;
+    }
+  }
+}
+
+.bookWrapper[data-orientation='landscape'] .controls {
+  top: calc(100% + 22px);
+  justify-content: center;
+  gap: 24px;
+}
+
+.bookWrapper[data-orientation='portrait'] .controls {
+  top: 18px;
+  height: calc(100% - 18px);
+  justify-content: space-between;
+  padding-inline: 4px;
+
+  button {
+    width: 40px;
+    height: 40px;
+    outline-offset: -5px;
+  }
+}

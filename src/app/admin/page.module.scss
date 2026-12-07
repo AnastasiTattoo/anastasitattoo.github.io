@@ -1,0 +1,247 @@
+@use '../../styles/theme' as *;
+
+$dark-red: #630e0e;
+
+@mixin colored-button($color, $hover, $active) {
+  color: #ffffff;
+  background-color: $color;
+
+  &:hover {
+    color: #ffffff;
+    background-color: $hover;
+  }
+
+  &:active {
+    color: #ffffff;
+    background-color: $active;
+  }
+}
+
+.adminPage {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
+  padding-inline: 80px;
+  max-width: 1440px;
+  margin-inline: auto;
+
+  h1 {
+    border-bottom: solid 1px $accent-dark;
+    width: 100%;
+  }
+
+  h2 {
+    color: $accent;
+  }
+}
+
+.table {
+  max-width: 80vw;
+  border-bottom: solid 1px $accent-dark;
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 10px;
+
+  &:last-child {
+    margin-bottom: 20px;
+  }
+
+  @media screen and (max-width: 570px) {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 40px;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.headerRow {
+  margin-bottom: 0;
+
+  > div {
+    font-weight: 700;
+  }
+}
+
+.cell {
+  width: 200px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  font-size: 20px;
+
+  @media screen and (max-width: 767px) {
+    width: 100px;
+  }
+
+  @media screen and (max-width: 570px) {
+    width: 100%;
+  }
+}
+
+.numberCell {
+  width: 46px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  font-size: 20px;
+}
+
+.pageNumber {
+  width: 46px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  font-size: 16px;
+}
+
+.pageName {
+  width: 354px;
+  height: 40px;
+  text-align: left;
+  padding: 10px;
+  font-size: 16px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+  border: 1px solid $accent;
+
+  @media screen and (max-width: 767px) {
+    width: 100px;
+  }
+
+  @media screen and (max-width: 570px) {
+    width: 100%;
+  }
+}
+
+.addButton {
+  @include colored-button(#3a6c3a, #1a331a, #021d02);
+}
+
+.removeButton {
+  @include colored-button(#c02020, $dark-red, #300101);
+}
+
+.dialogWrapper::before {
+  content: '';
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(16, 28, 52, 0.5);
+  transition: opacity 0.3s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dialogWrapper:has(.dialog[open])::before {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.dialog {
+  position: fixed;
+  display: flex;
+  width: 70vw;
+  height: 60vh;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: $bg-content;
+  padding: 20px;
+  border: 1px solid $accent;
+  border-radius: 5px;
+  flex-direction: column;
+  gap: 10px;
+  transition: opacity 0.5s ease;
+  opacity: 0;
+  pointer-events: none;
+  overflow: auto;
+
+  &[open] {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  @media screen and (max-width: 570px) {
+    width: 100vw;
+    height: calc(100vh - 98px);
+    top: 98px;
+    transform: translateX(-50%);
+    border-radius: unset;
+  }
+}
+
+.dialogImages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dialogImageWrapper {
+  position: relative;
+
+  img,
+  .dialogImageSlot {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    border: 1px solid $accent;
+  }
+
+  .dialogImageSlot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $accent;
+    font-size: 32px;
+  }
+
+  .removeButton {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-size: 16px;
+    padding: 0;
+    width: 20px;
+    height: 20px;
+    line-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px 4px 0 0;
+  }
+}
+
+.actionButton {
+  position: relative;
+}
+
+.adminPage button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.hiddenLabel {
+  visibility: hidden;
+}
+
+.buttonSpinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
