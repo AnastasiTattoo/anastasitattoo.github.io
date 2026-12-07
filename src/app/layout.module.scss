@@ -1,0 +1,12 @@
+@use '../styles/theme' as *;
+
+.root {
+  background-color: $bg-content;
+}
+
+.main {
+  max-width: 1440px;
+  min-height: 100vh;
+  margin-inline: auto;
+  padding-block: 108px 30px;
+}

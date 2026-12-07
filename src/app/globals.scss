@@ -1,0 +1,62 @@
+@use '../styles/theme' as *;
+
+@font-face {
+  font-family: 'Baskerville';
+  font-style: normal;
+  font-weight: normal;
+  src: local('Baskerville Normal'), url('/assets/fonts/baskvl.woff') format('woff');
+}
+
+body,
+body * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Baskerville', sans-serif;
+}
+
+body {
+  background-color: $bg-frame;
+}
+
+button {
+  padding: 8px 15px;
+  background-color: #ffffff;
+  border: solid 1px $accent;
+  color: $accent-dark;
+  border-radius: 5px;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #e3e9f3;
+    color: $accent-dark;
+  }
+
+  &:active {
+    background-color: #c9d4e6;
+    color: $accent-dark;
+  }
+}
+
+a {
+  color: $accent;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+
+  &:hover {
+    color: $accent-dark;
+  }
+
+  &:active {
+    color: $accent-dark;
+  }
+}
+
+img {
+  display: block;
+  object-fit: contain;
+}
