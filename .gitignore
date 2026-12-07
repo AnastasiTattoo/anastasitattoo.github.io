@@ -1,7 +1,11 @@
 node_modules/
 .next/
 out/
+design/
 next-env.d.ts
 *.tsbuildinfo
 .env*.local
 .DS_Store
+
+# Generated at build time by scripts/fetch-instagram.mjs
+public/instagram/

@@ -1,5 +1,7 @@
 export interface CardData {
   price: string;
+  /** Local date as `YYYY-MM-DD`; cards created before expiry dates existed have none. */
+  expiresAt?: string;
 }
 
 export type Cards = Record<string, CardData>;
@@ -15,4 +17,6 @@ export interface Page {
   name: string;
   description: string;
   imageNames: string[];
+  /** Sketch descriptions by image name; sketches without a description have no entry. */
+  imageDescriptions: Record<string, string>;
 }

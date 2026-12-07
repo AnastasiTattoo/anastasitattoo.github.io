@@ -1,0 +1,727 @@
+@use '../../styles/theme' as *;
+
+$tablet: 767px;
+$block-shadow: 0 1px 2px rgba(35, 41, 70, 0.06), 0 4px 12px rgba(35, 41, 70, 0.08);
+$desktop: 1024px;
+
+.home {
+  @include ui-font-scope;
+  width: 100%;
+  margin-top: -32px; // The hero starts right under the header, as in the design.
+  color: $ui-on-surface;
+}
+
+.home .mono {
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+}
+
+.section {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 48px;
+
+  @media (max-width: $tablet) {
+    padding-inline: 24px;
+  }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.8px;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: $ui-secondary;
+
+  svg {
+    font-size: 16px;
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color $ui-transition, border-color $ui-transition, color $ui-transition;
+
+  svg {
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $ui-primary;
+    outline-offset: 2px;
+  }
+}
+
+.primary {
+  background: $ui-primary;
+  color: #ffffff;
+
+  &:hover,
+  &:active {
+    background: $ui-secondary;
+    color: #ffffff;
+  }
+}
+
+.outline {
+  background: $ui-surface-lowest;
+  border-color: $ui-outline-variant;
+  color: $ui-primary;
+
+  &:hover,
+  &:active {
+    background: $ui-secondary-container;
+    border-color: $ui-secondary;
+    color: $ui-primary;
+  }
+}
+
+// Hero
+.hero {
+  padding-block: 64px;
+
+  @media (max-width: $tablet) {
+    padding-block: 48px;
+  }
+}
+
+.heroGrid {
+  display: grid;
+  // minmax(0, …) lets columns shrink below their content's width, so long text can't widen the page.
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 48px;
+
+  @media (max-width: ($desktop - 1)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.home .heroTitle {
+  font-family: $font-display;
+  font-size: 64px;
+  line-height: 68px;
+  letter-spacing: -0.5px;
+  font-weight: 400;
+  color: $ui-primary;
+  text-wrap: balance;
+
+  @media (max-width: $tablet) {
+    font-size: 32px;
+    line-height: 36px;
+    letter-spacing: -0.25px;
+  }
+}
+
+.heroParagraph {
+  max-width: 65ch;
+  font-size: 16px;
+  line-height: 26px;
+  color: $ui-on-surface-variant;
+  text-wrap: pretty;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: center;
+  column-gap: 64px;
+  gap: 24px;
+  margin-top: 8px;
+  padding-top: 24px;
+  border-top: 1px solid $ui-outline-variant;
+}
+
+.stat {
+  align-items: center;
+  text-align: center;
+  display: flex;
+  // The label comes first in the markup (<dt>), but is shown under the value.
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.statValue {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: $ui-primary;
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+  color: $ui-on-surface-variant;
+}
+
+// Instagram feed card
+.feedCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid $ui-outline-variant;
+  border-radius: 4px;
+  background: $ui-surface-lowest;
+  box-shadow: $block-shadow;
+}
+
+.feedProfile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid $ui-outline-variant;
+}
+
+.feedIdentity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.home .avatarPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $ui-primary;
+  color: #ffffff;
+  font-family: $font-display;
+  font-size: 18px;
+}
+
+.feedNames {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.feedUsername {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  color: $ui-primary;
+}
+
+.feedMeta {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+  color: $ui-on-surface-variant;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.followButton {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: $ui-secondary-container;
+  color: #001c3b;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color $ui-transition, color $ui-transition;
+
+  &:hover,
+  &:active {
+    background: $ui-secondary;
+    color: #ffffff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $ui-primary;
+    outline-offset: 2px;
+  }
+}
+
+.feedGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.feedTile {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 2px;
+  background: $ui-surface-low;
+  text-decoration: none;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 240ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  &:hover img,
+  &:focus-visible img {
+    transform: scale(1.03);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $ui-primary;
+    outline-offset: 2px;
+  }
+}
+
+.feedTileOverlay {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  background: rgba($ui-primary, 0.85);
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity $ui-transition;
+
+  .feedTile:hover &,
+  .feedTile:focus-visible & {
+    opacity: 1;
+  }
+}
+
+.feedTileCaption {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home .feedTileLikes {
+  flex-shrink: 0;
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+}
+
+.feedTilePlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed $ui-outline-variant;
+  color: $ui-outline;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color $ui-transition, color $ui-transition;
+
+  svg {
+    font-size: 28px;
+  }
+
+  &:hover {
+    background: $ui-secondary-container;
+    color: $ui-secondary;
+  }
+}
+
+// Gift card block
+.giftBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid $ui-outline-variant;
+  border-radius: 4px;
+  background: $ui-parchment;
+  color: #1a1b21;
+  box-shadow: $block-shadow;
+
+  @media (max-width: 639px) {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+}
+
+.giftBannerOrder {
+  background: $ui-surface-lowest;
+}
+
+.giftBannerLoading {
+  justify-content: center;
+  min-height: 82px;
+  color: $ui-secondary;
+  font-size: 24px;
+}
+
+.giftBannerText {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  @media (max-width: 639px) {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+.giftBannerCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.home .giftHeart {
+  font-family: $font-display;
+  font-size: 32px;
+  line-height: 1;
+  color: $ui-primary;
+}
+
+.giftIcon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: $ui-secondary-container;
+  color: $ui-secondary;
+  font-size: 22px;
+}
+
+.giftBannerTitle {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: $ui-primary;
+}
+
+.giftBannerDescription {
+  max-width: 70ch;
+  font-size: 14px;
+  line-height: 22px;
+  color: $ui-on-surface-variant;
+
+  strong {
+    font-weight: 500;
+    color: $ui-primary;
+  }
+}
+
+// Light-blue label, shared by the gift card minimum and the sketch count.
+.badge {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: $ui-secondary-container;
+  color: $ui-secondary;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.giftMinimum {
+  align-self: flex-start;
+  margin-top: 6px;
+
+  @media (max-width: 639px) {
+    align-self: center;
+  }
+}
+
+.giftSummary {
+  font-size: 14px;
+  line-height: 20px;
+  color: $ui-secondary;
+}
+
+// Sketchbook and booking cards
+.infoSection {
+  padding-block: 64px;
+
+  @media (max-width: $tablet) {
+    padding-block: 48px;
+  }
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 32px;
+
+  @media (max-width: $tablet) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.infoCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  height: 100%;
+  padding: 32px;
+  border: 1px solid $ui-outline-variant;
+  border-radius: 4px;
+  background: $ui-surface-lowest;
+  box-shadow: $block-shadow;
+
+  @media (max-width: $tablet) {
+    padding: 24px;
+  }
+}
+
+.infoCardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.infoCardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.infoCardTitles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home .infoCardTitle {
+  white-space: nowrap;
+  font-family: $font-display;
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 400;
+  color: $ui-primary;
+}
+
+.tag {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid $ui-outline-variant;
+  border-radius: 4px;
+  background: $ui-surface-low;
+  font-size: 14px;
+  line-height: 20px;
+  color: $ui-on-surface-variant;
+  white-space: nowrap;
+}
+
+.infoCardText {
+  font-size: 14px;
+  line-height: 22px;
+  color: $ui-on-surface-variant;
+  text-wrap: pretty;
+}
+
+.sketches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+
+  // Phones show two sketches.
+  @media (max-width: $tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  }
+
+  min-height: 160px;
+  padding: 16px;
+  border: 1px solid $ui-outline-variant;
+  border-radius: 4px;
+  background: $ui-parchment;
+}
+
+.sketchesLoading,
+.sketchesEmpty {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $ui-secondary;
+  font-size: 24px;
+}
+
+.sketchesEmpty {
+  font-size: 14px;
+  color: $ui-on-surface-variant;
+}
+
+.sketch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  // Equal top and bottom space keeps the image centred; the description sits in the bottom space.
+  padding: 28px 8px;
+  border: 1px dashed $ui-outline-variant;
+  border-radius: 4px;
+}
+
+// Phones show two sketches (after .sketch so it wins over its display).
+@media (max-width: $tablet) {
+  .sketch:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+.sketchImage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 112px;
+  aspect-ratio: 1;
+  color: $ui-secondary;
+  font-size: 24px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+}
+
+.sketchLabel {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+  color: #1a1b21;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid $ui-outline-variant;
+  border-radius: 4px;
+  background: $ui-surface-low;
+  list-style: none;
+  font-size: 14px;
+  line-height: 22px;
+  color: $ui-on-surface-variant;
+
+  strong {
+    font-weight: 500;
+    color: $ui-primary;
+  }
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.stepNumber {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid $ui-secondary;
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 500;
+  color: $ui-secondary;
+}
+
+.infoCardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid $ui-outline-variant;
+
+  // Phones: the note goes on its own line under the button.
+  @media (max-width: $tablet) {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+
+.infoCardNote {
+  font-size: 14px;
+  line-height: 22px;
+  color: $ui-on-surface-variant;
+}

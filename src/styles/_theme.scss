@@ -15,3 +15,33 @@ $leather-texture:
     $leather-texture,
     $accent;
 }
+
+// Palette and fonts of the new design (header, footer and Admin only).
+$ui-primary: #232946;
+$ui-secondary: #395f94;
+$ui-secondary-container: #d5e3ff;
+$ui-tertiary: #6d5d30;
+$ui-error: #ba1a1a;
+$ui-surface: #f4f6fb;
+$ui-surface-lowest: #ffffff;
+$ui-surface-low: #f1f4f9;
+$ui-on-surface: #181c20;
+$ui-on-surface-variant: #46464d;
+$ui-outline: #76767e;
+$ui-outline-variant: #c7c5ce;
+$ui-parchment: #f7f1e3;
+
+// CSS variables are set on <html> by next/font in the root layout.
+$font-display: var(--font-display), serif;
+$font-sans: var(--font-sans), sans-serif;
+$font-mono: var(--font-mono), monospace;
+
+$ui-transition: 120ms ease-out;
+
+// The global `body *` rule sets Baskerville on every element, so the new font has to be set on descendants too.
+@mixin ui-font-scope {
+  &,
+  & * {
+    font-family: $font-sans;
+  }
+}

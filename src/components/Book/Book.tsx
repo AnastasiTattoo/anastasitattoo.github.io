@@ -23,6 +23,7 @@ interface FlipBookHandle {
 interface OpenImage {
   src: string;
   alt: string;
+  caption?: string;
 }
 
 type SwipeDirection = 'next' | 'prev';
@@ -76,11 +77,12 @@ const createImageButtonRef = (onSwipe: (direction: SwipeDirection) => void) => (
 interface BookImageProps {
   name: string;
   alt: string;
+  description?: string;
   onOpenImage: (image: OpenImage) => void;
   onSwipe: (direction: SwipeDirection) => void;
 }
 
-function BookImage({ name, alt, onOpenImage, onSwipe }: BookImageProps) {
+function BookImage({ name, alt, description, onOpenImage, onSwipe }: BookImageProps) {
   const { data, isLoading } = useImage(name);
   const buttonRef = useMemo(() => createImageButtonRef(onSwipe), [onSwipe]);
 
@@ -97,9 +99,10 @@ function BookImage({ name, alt, onOpenImage, onSwipe }: BookImageProps) {
       ref={buttonRef}
       type="button"
       className={styles.imageButton}
-      onClick={() => onOpenImage({ src: data, alt })}
+      onClick={() => onOpenImage({ src: data, alt: description || alt, caption: description })}
     >
-      <img src={data} alt={alt} />
+      <img src={data} alt={description || alt} />
+      {description && <span className={styles.imageCaption}>{description}</span>}
     </button>
   );
 }
@@ -118,7 +121,14 @@ function BookPage({ page, onOpenImage, onSwipe, ref }: BookPageProps) {
       <p>{page.description}</p>
       <div className={styles.pageImages}>
         {page.imageNames.map((name) => (
-          <BookImage key={name} name={name} alt={page.name} onOpenImage={onOpenImage} onSwipe={onSwipe} />
+          <BookImage
+            key={name}
+            name={name}
+            alt={page.name}
+            description={page.imageDescriptions[name]}
+            onOpenImage={onOpenImage}
+            onSwipe={onSwipe}
+          />
         ))}
       </div>
     </div>
@@ -284,7 +294,7 @@ export default function Book() {
           <NextIcon />
         </button>
       </div>
-      {openImage && <ImageOverlay src={openImage.src} alt={openImage.alt} onClose={closeImage} />}
+      {openImage && <ImageOverlay src={openImage.src} alt={openImage.alt} caption={openImage.caption} onClose={closeImage} />}
     </div>
   );
 }

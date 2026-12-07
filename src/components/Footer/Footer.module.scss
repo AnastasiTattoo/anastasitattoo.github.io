@@ -1,0 +1,100 @@
+@use '../../styles/theme' as *;
+
+.footer {
+  @include ui-font-scope;
+  border-top: 1px solid $ui-outline-variant;
+  background: $ui-surface-low;
+}
+
+.inner {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 32px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  @media (max-width: 767px) {
+    padding: 32px 24px;
+  }
+
+  @media (max-width: 639px) {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+// Same mark as in the header, scaled down to the footer text.
+.logoMark {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  border: 1px dashed $ui-secondary;
+  background: rgba($ui-secondary-container, 0.4);
+  color: $ui-secondary;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.footer .name {
+  font-family: $font-display;
+  font-size: 18px;
+  line-height: 24px;
+  color: $ui-primary;
+}
+
+.tagline {
+  font-size: 14px;
+  line-height: 22px;
+  color: $ui-on-surface-variant;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.link {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+  color: $ui-on-surface-variant;
+  text-decoration: none;
+  transition: color $ui-transition;
+
+  &:hover,
+  &:active {
+    color: $ui-primary;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $ui-primary;
+    outline-offset: 2px;
+  }
+}
+
+.instagram {
+  color: $ui-secondary;
+}
