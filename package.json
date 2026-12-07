@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "instagram": "node --env-file-if-exists=.env.local scripts/fetch-instagram.mjs",
+    "dev": "npm run instagram && next dev",
+    "build": "npm run instagram && next build",
     "lint": "eslint ."
   },
   "dependencies": {

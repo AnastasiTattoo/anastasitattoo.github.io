@@ -2,8 +2,12 @@
 
 import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { INSTAGRAM_URL, ROUTES } from '@/lib/constants';
-import styles from './page.module.scss';
+import AppointmentBlock from '@/components/Home/AppointmentBlock';
+import GiftCardBlock from '@/components/Home/GiftCardBlock';
+import InstagramHero from '@/components/Home/InstagramHero';
+import SketchbookBlock from '@/components/Home/SketchbookBlock';
+import { ROUTES } from '@/lib/constants';
+import styles from '@/components/Home/Home.module.scss';
 
 const LEGACY_PAGES: Record<string, string> = {
   home: ROUTES.HOME,
@@ -38,9 +42,14 @@ function HomeContent() {
 
   return (
     <div className={styles.home}>
-      <a className={styles.authorLink} href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
-        anastasi.tattoo
-      </a>
+      <InstagramHero />
+      <GiftCardBlock />
+      <section className={`${styles.section} ${styles.infoSection}`}>
+        <div className={styles.infoGrid}>
+          <SketchbookBlock />
+          <AppointmentBlock />
+        </div>
+      </section>
     </div>
   );
 }

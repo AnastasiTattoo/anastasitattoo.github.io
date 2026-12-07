@@ -3,7 +3,9 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Spinner from '@/components/Spinner/Spinner';
-import { CARD_CODE_SAVE_NAME, INSTAGRAM_URL } from '@/lib/constants';
+import { INSTAGRAM_URL } from '@/lib/constants';
+import { isExpired } from '@/lib/dates';
+import { saveCardCode, useSavedCardCode } from '@/lib/savedGiftCard';
 import { useCards } from '@/store/DataStore';
 import styles from './page.module.scss';
 
@@ -24,21 +26,17 @@ function EmptyCard() {
 function CardContent() {
   const codeFromUrl = useSearchParams().get('code');
   const { data: cards, isLoading } = useCards();
-  // `undefined` until sessionStorage has been read.
-  const [savedCode, setSavedCode] = useState<string | null>();
+  // Kept across visits so the Homepage and navigation can link back to the card.
+  const savedCode = useSavedCardCode();
   const [side, setSide] = useState<'front' | 'back'>('front');
 
-  useEffect(() => {
-    // sessionStorage is only available in the browser, so it's read after mount.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSavedCode(window.sessionStorage.getItem(CARD_CODE_SAVE_NAME));
-  }, []);
-
   const code = codeFromUrl || savedCode;
-  const price = code ? cards?.[code]?.price : undefined;
+  const card = code ? cards?.[code] : undefined;
+  // Expired cards are treated as if there were no card.
+  const price = card && !isExpired(card.expiresAt) ? card.price : undefined;
 
   useEffect(() => {
-    if (code && price !== undefined) window.sessionStorage.setItem(CARD_CODE_SAVE_NAME, code);
+    if (code && price !== undefined) saveCardCode(code);
   }, [code, price]);
 
   if (isLoading || savedCode === undefined) return <Spinner />;

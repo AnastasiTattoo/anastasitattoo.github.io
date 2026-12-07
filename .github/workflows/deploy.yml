@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Weekly rebuild so the Instagram block on the Homepage stays fresh (Mondays 06:00 UTC).
+  schedule:
+    - cron: '0 6 * * 1'
 
 permissions:
   contents: read
@@ -33,6 +36,7 @@ jobs:
           NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
           NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
           NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          NEXT_PUBLIC_INSTAGRAM_ACCESS_TOKEN: ${{ secrets.NEXT_PUBLIC_INSTAGRAM_ACCESS_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

@@ -10,6 +10,7 @@ import {
   deleteDoc,
   query,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import type { Cards, Page, PageImage } from './types';
 
@@ -69,8 +70,8 @@ export const getPages = async (): Promise<Page[]> => {
   const snapshot = await getDocs(collection(getDb(), PAGES_COLLECTION));
 
   const pages = snapshot.docs.map((pageDoc) => {
-    const { id, name = '', description = '', imageNames = [] } = pageDoc.data() as Partial<Page>;
-    return { id: id ?? pageDoc.id, name, description, imageNames };
+    const { id, name = '', description = '', imageNames = [], imageDescriptions = {} } = pageDoc.data() as Partial<Page>;
+    return { id: id ?? pageDoc.id, name, description, imageNames, imageDescriptions };
   });
 
   return pages.sort((a, b) => Number(a.id) - Number(b.id));
@@ -88,7 +89,30 @@ export const savePage = async (page: Page, newImages: PageImage[], previousImage
     ...removedImageNames.map(removeImage),
   ]);
 
-  await setDoc(doc(getDb(), PAGES_COLLECTION, page.id), page);
+  // Only keep non-empty descriptions of sketches that are still on the page.
+  const imageDescriptions = Object.fromEntries(
+    page.imageNames
+      .map((name) => [name, page.imageDescriptions[name]?.trim() ?? ''])
+      .filter(([, description]) => description),
+  );
+
+  await setDoc(doc(getDb(), PAGES_COLLECTION, page.id), { ...page, imageDescriptions });
+};
+
+/**
+ * Saves a new page order. Pages keep the same set of numbers (ids), reassigned in the given order,
+ * so every page whose number changes is rewritten under its new document id in one atomic batch.
+ */
+export const reorderPages = async (orderedPages: Page[]) => {
+  const ids = orderedPages.map(({ id }) => id).sort((a, b) => Number(a) - Number(b));
+  const batch = writeBatch(getDb());
+
+  orderedPages.forEach((page, index) => {
+    const id = ids[index];
+    if (page.id !== id) batch.set(doc(getDb(), PAGES_COLLECTION, id), { ...page, id });
+  });
+
+  await batch.commit();
 };
 
 export const removePage = async (page: Page) => {

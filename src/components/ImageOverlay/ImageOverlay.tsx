@@ -7,10 +7,11 @@ import styles from './ImageOverlay.module.scss';
 interface ImageOverlayProps {
   src: string;
   alt: string;
+  caption?: string;
   onClose: () => void;
 }
 
-export default function ImageOverlay({ src, alt, onClose }: ImageOverlayProps) {
+export default function ImageOverlay({ src, alt, caption, onClose }: ImageOverlayProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -50,9 +51,10 @@ export default function ImageOverlay({ src, alt, onClose }: ImageOverlayProps) {
       <button ref={closeButtonRef} className={styles.close} type="button" aria-label="Close image" onClick={onClose}>
         ×
       </button>
-      <div className={styles.wrapper}>
+      <figure className={styles.wrapper}>
         <img src={src} alt={alt} />
-      </div>
+        {caption && <figcaption className={styles.caption}>{caption}</figcaption>}
+      </figure>
     </div>,
     document.body,
   );
