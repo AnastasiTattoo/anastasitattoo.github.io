@@ -1,115 +1,280 @@
 @use '../../styles/theme' as *;
+
+$stacked: 767px;
+$two-columns: 1024px;
 $card-text: #1f1c10;
+
+.cardPage {
+  @include ui-font-scope;
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 8px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  color: $ui-on-surface;
+
+  @media (max-width: $stacked) {
+    padding: 0 16px;
+  }
+}
+
+.cardPage .mono {
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+}
+
+.showcase {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 48px;
+
+  @media (max-width: ($two-columns - 1)) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cardColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.cardScene {
+  perspective: 1200px;
+  width: 340px;
+  max-width: 100%;
+}
 
 .card {
   position: relative;
-  width: fit-content;
-  height: 800px;
-  max-height: 80vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-inline: auto;
+  width: 100%;
+  aspect-ratio: 656 / 1000;
+  transform-style: preserve-3d;
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  border-radius: 12px;
 
-  &:focus,
   &:focus-visible {
-    outline: none;
-  }
-
-  @media screen and (max-width: 767px) {
-    max-width: 80vw;
-  }
-
-  @media screen and (max-width: 570px) {
-    height: unset;
-    max-height: unset;
+    outline: 2px solid $ui-secondary;
+    outline-offset: 4px;
   }
 }
 
-.cardSide {
+.cardFlipped {
+  transform: rotateY(180deg);
+}
+
+.cardFace {
   position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cardFaceBack {
+  transform: rotateY(180deg);
+  // Lets the price and code scale with the card width. It can't go on `.card`: containment flattens the 3D flip.
+  container-type: inline-size;
+}
+
+.cardImage {
   width: 100%;
   height: 100%;
-  top: 0;
-  left: 0;
-  transition: transform 0.2s linear;
+  // A drop shadow follows the card's rounded corners in the image.
+  filter: drop-shadow(0 20px 22px rgba($ui-primary, 0.22));
 }
 
-.cardSideFront {
-  position: static;
-}
-
-.card[data-side='front'] {
-  .cardSideFront {
-    transform: rotateY(0deg);
-    transition-delay: 0.2s;
-  }
-
-  .cardSideBack {
-    transform: rotateY(90deg);
-  }
-}
-
-.card[data-side='back'] {
-  .cardSideFront {
-    transform: rotateY(-90deg);
-  }
-
-  .cardSideBack {
-    transform: rotateY(0deg);
-    transition-delay: 0.2s;
-  }
+.cardPage .cardDataPrice,
+.cardPage .cardDataCode {
+  position: absolute;
+  font-family: 'Baskerville', serif;
+  font-weight: 600;
+  color: $card-text;
 }
 
 .cardDataPrice {
-  position: absolute;
   top: 21%;
   left: 26%;
-  font-size: 6vh;
-  font-weight: 600;
-  color: $card-text;
-
-  @media screen and (max-width: 570px) {
-    font-size: 9vw;
-  }
+  font-size: 11.5cqw;
 }
 
 .cardDataCode {
-  position: absolute;
   top: 74.75%;
   left: 51%;
-  font-size: 3.5vh;
-  font-weight: 600;
-  color: $card-text;
+  font-size: 6.5cqw;
+}
 
-  @media screen and (max-width: 570px) {
-    font-size: 5vw;
+.cardPage .flipButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  border: 1px solid $ui-outline-variant;
+  background: $ui-surface-lowest;
+  color: $ui-primary;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  font-weight: 500;
+  transition: background-color $ui-transition, border-color $ui-transition;
+
+  svg {
+    font-size: 16px;
+  }
+
+  &:hover,
+  &:active {
+    background: $ui-secondary-container;
+    border-color: $ui-secondary;
+    color: $ui-primary;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $ui-secondary;
+    outline-offset: 2px;
   }
 }
 
-.cardSubtext {
-  margin-top: 20px;
-  margin-inline: auto;
-  justify-self: center;
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px;
+  border: 1px solid $ui-outline-variant;
+  border-radius: 4px;
+  background: $ui-surface-lowest;
+
+  @media (max-width: $stacked) {
+    padding: 24px;
+  }
+}
+
+.detailsHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
   text-transform: uppercase;
+  color: $ui-secondary;
+}
+
+.detailsTitle {
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.2px;
+  font-weight: 600;
+  color: $ui-primary;
+}
+
+.detailsText {
+  font-size: 14px;
+  line-height: 22px;
+  color: $ui-on-surface-variant;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid $ui-outline-variant;
+  border-radius: 4px;
+  background: $ui-surface-low;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.factLabel {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+  color: $ui-on-surface-variant;
+}
+
+.factValue {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: $ui-primary;
+}
+
+.redeem {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid $ui-outline-variant;
+}
+
+.redeemTitle {
   font-size: 16px;
-  cursor: default;
+  line-height: 22px;
+  font-weight: 500;
+  color: $ui-primary;
+}
+
+.redeemSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 22px;
+  color: $ui-on-surface-variant;
+
+  strong {
+    font-weight: 500;
+    color: $ui-primary;
+  }
+}
+
+.cardPage .redeemLink {
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: 500;
+  color: $ui-secondary;
+
+  &:hover,
+  &:active {
+    color: $ui-primary;
+  }
 }
 
 .empty {
+  @include ui-font-scope;
   display: flex;
   justify-content: center;
   align-items: center;
   flex: 1;
   flex-direction: column;
   gap: 12px;
+  padding-inline: 16px;
+  text-align: center;
 }
 
-.emptyTitle {
+.empty .emptyTitle {
+  font-family: $font-display;
   font-size: 60px;
-  color: $accent;
+  line-height: 1.1;
+  color: $ui-primary;
   cursor: default;
 
   @media screen and (max-width: 767px) {
@@ -123,33 +288,36 @@ $card-text: #1f1c10;
 
 .emptySubtitle {
   display: flex;
-  gap: 10px;
-
-  @media screen and (max-width: 767px) {
-    gap: 8px;
-  }
-
-  @media screen and (max-width: 570px) {
-    gap: 6px;
-  }
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 8px;
 }
 
 .emptySubtitleText,
 .emptySubtitleLink {
-  font-size: 34px;
+  font-size: 28px;
   line-height: normal;
-  color: $accent;
+  font-weight: 400;
 
   @media screen and (max-width: 767px) {
-    font-size: 28px;
+    font-size: 22px;
   }
 
   @media screen and (max-width: 570px) {
-    font-size: 20px;
+    font-size: 18px;
   }
 }
 
-.emptySubtitleLink:hover,
-.emptySubtitleLink:active {
-  color: $accent-dark;
+.emptySubtitleText {
+  color: $ui-on-surface-variant;
+}
+
+.empty .emptySubtitleLink {
+  font-weight: 500;
+  color: $ui-secondary;
+
+  &:hover,
+  &:active {
+    color: $ui-primary;
+  }
 }

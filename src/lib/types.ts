@@ -19,4 +19,8 @@ export interface Page {
   imageNames: string[];
   /** Sketch descriptions by image name; sketches without a description have no entry. */
   imageDescriptions: Record<string, string>;
+  /** Sketch sizes as typed in Admin (e.g. `~6 cm`), by image name; sketches without a size have no entry. */
+  imageSizes: Record<string, string>;
+  /** Sketches that have already been tattooed; all others are available. */
+  unavailableImageNames: string[];
 }

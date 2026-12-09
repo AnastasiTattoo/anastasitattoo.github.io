@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronDownIcon, ChevronUpIcon, CloseIcon, PlusIcon } from '@/components/Icons/Icons';
 import Spinner from '@/components/Spinner/Spinner';
 import { checkIsAdmin } from '@/lib/admin';
-import { ROUTES } from '@/lib/constants';
+import { MAX_SKETCHES_PER_PAGE, ROUTES } from '@/lib/constants';
 import { getDaysLeft, isExpired, oneYearFromToday } from '@/lib/dates';
 import { removePage, reorderPages, saveCards, savePage } from '@/lib/db';
 import fileToDataURL from '@/lib/fileToDataURL';
@@ -323,12 +323,18 @@ interface DialogImageProps {
   name: string;
   newImageData?: string;
   description: string;
+  size: string;
+  isAvailable: boolean;
   isSaving: boolean;
   onDescriptionChange: (name: string, description: string) => void;
+  onSizeChange: (name: string, size: string) => void;
+  onAvailabilityChange: (name: string, isAvailable: boolean) => void;
   onRemove: (name: string) => void;
 }
 
-function DialogImage({ name, newImageData, description, isSaving, onDescriptionChange, onRemove }: DialogImageProps) {
+function DialogImage({
+  name, newImageData, description, size, isAvailable, isSaving, onDescriptionChange, onSizeChange, onAvailabilityChange, onRemove,
+}: DialogImageProps) {
   const savedImage = useImage(name);
   const data = newImageData ?? savedImage.data;
 
@@ -355,6 +361,25 @@ function DialogImage({ name, newImageData, description, isSaving, onDescriptionC
         disabled={isSaving}
         onChange={(e) => onDescriptionChange(name, e.target.value)}
       />
+      <input
+        className={styles.input}
+        type="text"
+        value={size}
+        placeholder="Size, e.g. ~6 cm"
+        aria-label="Sketch size"
+        disabled={isSaving}
+        onChange={(e) => onSizeChange(name, e.target.value)}
+      />
+      <select
+        className={`${styles.input} ${isAvailable ? '' : styles.unavailable}`}
+        value={isAvailable ? 'available' : 'unavailable'}
+        aria-label="Sketch availability"
+        disabled={isSaving}
+        onChange={(e) => onAvailabilityChange(name, e.target.value === 'available')}
+      >
+        <option value="available">Available</option>
+        <option value="unavailable">Not Available</option>
+      </select>
     </div>
   );
 }
@@ -373,7 +398,7 @@ function PageDialog({ page, pendingAction, onChange, onSave, onClose }: PageDial
   const addImage = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.target;
     const imageFile = input.files?.[0];
-    if (!page || !imageFile) return;
+    if (!page || !imageFile || page.imageNames.length >= MAX_SKETCHES_PER_PAGE) return;
 
     const name = `${imageFile.name}_${getRandomId()}`;
     const imageData = await fileToDataURL(imageFile);
@@ -392,13 +417,35 @@ function PageDialog({ page, pendingAction, onChange, onSave, onClose }: PageDial
     delete newImages[imageName];
     const imageDescriptions = { ...page.imageDescriptions };
     delete imageDescriptions[imageName];
-    onChange({ ...page, imageNames: page.imageNames.filter((name) => name !== imageName), newImages, imageDescriptions });
+    const imageSizes = { ...page.imageSizes };
+    delete imageSizes[imageName];
+    onChange({
+      ...page,
+      imageNames: page.imageNames.filter((name) => name !== imageName),
+      newImages,
+      imageDescriptions,
+      imageSizes,
+      unavailableImageNames: page.unavailableImageNames.filter((name) => name !== imageName),
+    });
   };
 
   const changeDescription = (imageName: string, description: string) => {
     if (!page) return;
     onChange({ ...page, imageDescriptions: { ...page.imageDescriptions, [imageName]: description } });
   };
+
+  const changeSize = (imageName: string, size: string) => {
+    if (!page) return;
+    onChange({ ...page, imageSizes: { ...page.imageSizes, [imageName]: size } });
+  };
+
+  const changeAvailability = (imageName: string, isAvailable: boolean) => {
+    if (!page) return;
+    const otherNames = page.unavailableImageNames.filter((name) => name !== imageName);
+    onChange({ ...page, unavailableImageNames: isAvailable ? otherNames : [...otherNames, imageName] });
+  };
+
+  const canAddSketch = !!page && page.imageNames.length < MAX_SKETCHES_PER_PAGE;
 
   return (
     <div className={styles.dialogWrapper}>
@@ -427,7 +474,7 @@ function PageDialog({ page, pendingAction, onChange, onSave, onClose }: PageDial
           />
         </label>
         <div className={styles.field}>
-          <span className={styles.fieldLabel}>Sketches</span>
+          <span className={styles.fieldLabel}>Sketches (max {MAX_SKETCHES_PER_PAGE})</span>
           <div className={styles.dialogImages}>
             {page?.imageNames.map((name) => (
               <DialogImage
@@ -435,16 +482,22 @@ function PageDialog({ page, pendingAction, onChange, onSave, onClose }: PageDial
                 name={name}
                 newImageData={page.newImages[name]}
                 description={page.imageDescriptions[name] ?? ''}
+                size={page.imageSizes[name] ?? ''}
+                isAvailable={!page.unavailableImageNames.includes(name)}
                 isSaving={isSaving}
                 onDescriptionChange={changeDescription}
+                onSizeChange={changeSize}
+                onAvailabilityChange={changeAvailability}
                 onRemove={removeImage}
               />
             ))}
-            <label className={`${styles.addSketch} ${isSaving ? styles.disabled : ''}`}>
-              <PlusIcon />
-              <span>Add sketch</span>
-              <input type="file" accept="image/*" disabled={isSaving} onChange={addImage} />
-            </label>
+            {canAddSketch && (
+              <label className={`${styles.addSketch} ${isSaving ? styles.disabled : ''}`}>
+                <PlusIcon />
+                <span>Add sketch</span>
+                <input type="file" accept="image/*" disabled={isSaving} onChange={addImage} />
+              </label>
+            )}
           </div>
         </div>
         <div className={styles.dialogActions}>
@@ -583,6 +636,8 @@ export default function AdminPage() {
       description: page?.description ?? '',
       imageNames: page?.imageNames ?? [],
       imageDescriptions: page?.imageDescriptions ?? {},
+      imageSizes: page?.imageSizes ?? {},
+      unavailableImageNames: page?.unavailableImageNames ?? [],
       previousImageNames: page?.imageNames ?? [],
       newImages: {},
     });
@@ -754,7 +809,7 @@ export default function AdminPage() {
             </tbody>
             <tfoot>
               <tr>
-                <td className={`${styles.mono} ${styles.pageNumber} ${styles.hideStacked}`}>+</td>
+                <td className={`${styles.mono} ${styles.pageNumber} ${styles.hideStacked}`}>{pageList.length + 1}</td>
                 <td colSpan={2} className={styles.hideStacked} />
                 <td className={styles.actionsCell}>
                   <button

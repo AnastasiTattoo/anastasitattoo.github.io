@@ -26,4 +26,8 @@ export const oneYearFromToday = () => {
 /** Whole days from today until the date; 0 or less means it has expired. */
 export const getDaysLeft = (dateString: string) => Math.round((parseDate(dateString).getTime() - startOfToday().getTime()) / DAY_MS);
 
+/** E.g. `9 Dec 2027`. */
+export const formatDate = (dateString: string) => parseDate(dateString)
+  .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
 export const isExpired = (dateString?: string) => !!dateString && getDaysLeft(dateString) <= 0;

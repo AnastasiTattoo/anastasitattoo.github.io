@@ -70,8 +70,10 @@ export const getPages = async (): Promise<Page[]> => {
   const snapshot = await getDocs(collection(getDb(), PAGES_COLLECTION));
 
   const pages = snapshot.docs.map((pageDoc) => {
-    const { id, name = '', description = '', imageNames = [], imageDescriptions = {} } = pageDoc.data() as Partial<Page>;
-    return { id: id ?? pageDoc.id, name, description, imageNames, imageDescriptions };
+    const {
+      id, name = '', description = '', imageNames = [], imageDescriptions = {}, imageSizes = {}, unavailableImageNames = [],
+    } = pageDoc.data() as Partial<Page>;
+    return { id: id ?? pageDoc.id, name, description, imageNames, imageDescriptions, imageSizes, unavailableImageNames };
   });
 
   return pages.sort((a, b) => Number(a.id) - Number(b.id));
@@ -89,14 +91,17 @@ export const savePage = async (page: Page, newImages: PageImage[], previousImage
     ...removedImageNames.map(removeImage),
   ]);
 
-  // Only keep non-empty descriptions of sketches that are still on the page.
-  const imageDescriptions = Object.fromEntries(
+  // Only keep non-empty descriptions and sizes, and availability, of sketches that are still on the page.
+  const keepFilled = (values: Record<string, string>) => Object.fromEntries(
     page.imageNames
-      .map((name) => [name, page.imageDescriptions[name]?.trim() ?? ''])
-      .filter(([, description]) => description),
+      .map((name) => [name, values[name]?.trim() ?? ''])
+      .filter(([, value]) => value),
   );
+  const imageDescriptions = keepFilled(page.imageDescriptions);
+  const imageSizes = keepFilled(page.imageSizes);
+  const unavailableImageNames = page.unavailableImageNames.filter((name) => page.imageNames.includes(name));
 
-  await setDoc(doc(getDb(), PAGES_COLLECTION, page.id), { ...page, imageDescriptions });
+  await setDoc(doc(getDb(), PAGES_COLLECTION, page.id), { ...page, imageDescriptions, imageSizes, unavailableImageNames });
 };
 
 /**

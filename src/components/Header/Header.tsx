@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CloseIcon, InstagramIcon, MenuIcon, PenIcon } from '@/components/Icons/Icons';
+import { CloseIcon, InstagramIcon, MenuIcon } from '@/components/Icons/Icons';
 import { INSTAGRAM_URL, ROUTES } from '@/lib/constants';
 import { useSavedGiftCard } from '@/lib/savedGiftCard';
 import useIsAdmin from '@/lib/useIsAdmin';
@@ -69,9 +69,8 @@ export default function Header() {
       <header className={styles.header}>
         <div className={styles.inner}>
           <Link href={ROUTES.HOME} className={styles.logo}>
-            <span className={styles.logoMark}>
-              <PenIcon />
-            </span>
+            <img className={styles.logoMark} src="/assets/images/logo.png" alt="" />
+
             <span className={styles.logoText}>Anastasi.Tattoo</span>
           </Link>
 

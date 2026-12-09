@@ -15,13 +15,6 @@ const baseProps: IconProps = {
   focusable: false,
 };
 
-export const PenIcon = (props: IconProps) => (
-  <svg {...baseProps} {...props}>
-    <path d="M12 20h9" />
-    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-  </svg>
-);
-
 export const InstagramIcon = (props: IconProps) => (
   <svg {...baseProps} {...props}>
     <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
@@ -97,5 +90,32 @@ export const GiftIcon = (props: IconProps) => (
     <rect x="3" y="8" width="18" height="4" rx="1" />
     <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
     <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" />
+  </svg>
+);
+
+// Material Symbols icons, as used in the Gift Card and Sketchbook designs; filled shapes unlike the other stroked icons.
+const materialProps: IconProps = { ...baseProps, viewBox: '0 -960 960 960', fill: 'currentColor', stroke: 'none' };
+
+export const FlipIcon = (props: IconProps) => (
+  <svg {...materialProps} {...props}>
+    <path d="M360-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h160v80H200v560h160v80Zm80 80v-880h80v880h-80Zm160-80v-80h80v80h-80Zm0-640v-80h80v80h-80Zm160 640v-80h80q0 33-23.5 56.5T760-120Zm0-160v-80h80v80h-80Zm0-160v-80h80v80h-80Zm0-160v-80h80v80h-80Zm0-160v-80q33 0 56.5 23.5T840-760h-80Z" />
+  </svg>
+);
+
+export const OpenInFullIcon = (props: IconProps) => (
+  <svg {...materialProps} {...props}>
+    <path d="M120-120v-320h80v184l504-504H520v-80h320v320h-80v-184L256-200h184v80H120Z" />
+  </svg>
+);
+
+export const ArrowOutwardIcon = (props: IconProps) => (
+  <svg {...materialProps} {...props}>
+    <path d="m256-240-56-56 384-384H240v-80h480v480h-80v-344L256-240Z" />
+  </svg>
+);
+
+export const MaterialCloseIcon = (props: IconProps) => (
+  <svg {...materialProps} {...props}>
+    <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
   </svg>
 );

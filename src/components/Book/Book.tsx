@@ -1,9 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type Ref } from 'react';
 import HTMLFlipBook from 'react-pageflip';
-import ImageOverlay from '@/components/ImageOverlay/ImageOverlay';
+import { OpenInFullIcon } from '@/components/Icons/Icons';
+import ImageOverlay, { type OverlaySketch } from '@/components/ImageOverlay/ImageOverlay';
 import Spinner from '@/components/Spinner/Spinner';
+import { INSTAGRAM_URL, MAX_SKETCHES_PER_PAGE } from '@/lib/constants';
 import { useImage, useImageLoader, usePages } from '@/store/DataStore';
 import type { Page } from '@/lib/types';
 import styles from './Book.module.scss';
@@ -20,12 +22,6 @@ interface FlipBookHandle {
   pageFlip: () => PageFlipApi | undefined;
 }
 
-interface OpenImage {
-  src: string;
-  alt: string;
-  caption?: string;
-}
-
 type SwipeDirection = 'next' | 'prev';
 
 // Same limits page-flip uses for its own swipe detection (swipeTimeout is page-flip's internal default).
@@ -33,12 +29,12 @@ const SWIPE_DISTANCE = 30;
 const SWIPE_TIMEOUT = 250;
 
 /**
- * Keeps page-flip from turning the page when an image is clicked or tapped: its native mousedown/touchstart
+ * Keeps page-flip from turning the page when a sketch or link is clicked or tapped: its native mousedown/touchstart
  * listeners on the book treat a press on the right/left half as "flip". Click isn't stopped, so React's onClick
- * still opens the image. Since page-flip no longer sees touches that start on an image, swipes starting there
- * are detected here instead.
+ * (and link navigation) still works. Since page-flip no longer sees touches that start there, swipes starting
+ * there are detected here instead.
  */
-const createImageButtonRef = (onSwipe: (direction: SwipeDirection) => void) => (element: HTMLButtonElement | null) => {
+const createPressableRef = (onSwipe: (direction: SwipeDirection) => void) => (element: HTMLElement | null) => {
   if (!element) return;
 
   let touchStart: { x: number; y: number; time: number } | null = null;
@@ -74,22 +70,66 @@ const createImageButtonRef = (onSwipe: (direction: SwipeDirection) => void) => (
   };
 };
 
-interface BookImageProps {
+/** Only the first sketches of a page are shown; Admin doesn't allow adding more. */
+const getPageSketches = (page: Page) => page.imageNames.slice(0, MAX_SKETCHES_PER_PAGE);
+
+const formatPageNumber = (index: number) => String(index + 1).padStart(2, '0');
+
+/**
+ * A hand-drawn marker cross: two slightly curved strokes with a thinner second pass each, roughened by a
+ * displacement filter. Each stroke is semi-transparent, so the ink gets darker where the strokes overlap.
+ */
+function CrossOut() {
+  const filterId = `marker-${useId().replace(/:/g, '')}`;
+
+  return (
+    <svg className={styles.crossOut} viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <filter id={filterId} x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+      <g filter={`url(#${filterId})`}>
+        <path className={styles.crossStroke} d="M14 15Q52 38 87 86" />
+        <path className={styles.crossPass} d="M18 17Q53 42 85 88" />
+        <path className={styles.crossStroke} d="M86 13Q48 42 14 85" />
+        <path className={styles.crossPass} d="M83 16Q47 46 12 87" />
+      </g>
+    </svg>
+  );
+}
+
+interface SketchProps {
   name: string;
-  alt: string;
-  description?: string;
-  onOpenImage: (image: OpenImage) => void;
+  /** The sketch's description, shown as its name. */
+  title?: string;
+  size?: string;
+  isAvailable: boolean;
+  fallbackAlt: string;
+  onOpenSketch: (sketch: OverlaySketch) => void;
   onSwipe: (direction: SwipeDirection) => void;
 }
 
-function BookImage({ name, alt, description, onOpenImage, onSwipe }: BookImageProps) {
+function Sketch({ name, title, size, isAvailable, fallbackAlt, onOpenSketch, onSwipe }: SketchProps) {
   const { data, isLoading } = useImage(name);
-  const buttonRef = useMemo(() => createImageButtonRef(onSwipe), [onSwipe]);
+  const buttonRef = useMemo(() => createPressableRef(onSwipe), [onSwipe]);
+  const alt = title || fallbackAlt;
+  const details = (
+    <>
+      {title && <span className={styles.sketchName}>{title}</span>}
+      <span className={styles.sketchMeta}>
+        {size && <>{size} • </>}
+        <span className={isAvailable ? undefined : styles.unavailable}>{isAvailable ? 'Available' : 'Not Available'}</span>
+      </span>
+    </>
+  );
 
   if (!data) {
     return (
-      <div className={styles.imageSlot}>
-        {isLoading && <Spinner variant="inline" />}
+      <div className={styles.sketch}>
+        <span className={styles.sketchImage}>{isLoading && <Spinner variant="inline" />}</span>
+        {details}
       </div>
     );
   }
@@ -98,38 +138,58 @@ function BookImage({ name, alt, description, onOpenImage, onSwipe }: BookImagePr
     <button
       ref={buttonRef}
       type="button"
-      className={styles.imageButton}
-      onClick={() => onOpenImage({ src: data, alt: description || alt, caption: description })}
+      className={styles.sketch}
+      aria-label={`Open ${alt} full screen${isAvailable ? '' : ' (not available)'}`}
+      onClick={() => onOpenSketch({ src: data, alt, name: title, size, isAvailable })}
     >
-      <img src={data} alt={description || alt} />
-      {description && <span className={styles.imageCaption}>{description}</span>}
+      <span className={styles.sketchImage}>
+        <OpenInFullIcon className={styles.expandIcon} />
+        <img src={data} alt="" />
+        {!isAvailable && <CrossOut />}
+      </span>
+      {details}
     </button>
   );
 }
 
 interface BookPageProps {
   page: Page;
-  onOpenImage: (image: OpenImage) => void;
+  index: number;
+  onOpenSketch: (sketch: OverlaySketch) => void;
   onSwipe: (direction: SwipeDirection) => void;
   ref?: Ref<HTMLDivElement>;
 }
 
-function BookPage({ page, onOpenImage, onSwipe, ref }: BookPageProps) {
+function BookPage({ page, index, onOpenSketch, onSwipe, ref }: BookPageProps) {
+  const linkRef = useMemo(() => createPressableRef(onSwipe), [onSwipe]);
+
   return (
     <div className={styles.page} ref={ref}>
-      <h2>{page.name}</h2>
-      <p>{page.description}</p>
-      <div className={styles.pageImages}>
-        {page.imageNames.map((name) => (
-          <BookImage
-            key={name}
-            name={name}
-            alt={page.name}
-            description={page.imageDescriptions[name]}
-            onOpenImage={onOpenImage}
-            onSwipe={onSwipe}
-          />
-        ))}
+      <div className={styles.pageContent}>
+        <div className={styles.pageTop}>
+          <span className={styles.pageNumber}>p. {formatPageNumber(index)}</span>
+          {page.name && <span className={styles.pageName}>{page.name}</span>}
+        </div>
+        <div className={styles.sketches}>
+          {getPageSketches(page).map((name) => (
+            <Sketch
+              key={name}
+              name={name}
+              title={page.imageDescriptions[name]}
+              size={page.imageSizes[name]}
+              isAvailable={!page.unavailableImageNames.includes(name)}
+              fallbackAlt={page.name || 'Tattoo sketch'}
+              onOpenSketch={onOpenSketch}
+              onSwipe={onSwipe}
+            />
+          ))}
+        </div>
+        <div className={styles.pageBottom}>
+          <span className={styles.pageDescription}>{page.description}</span>
+          <a ref={linkRef} className={styles.inquire} href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+            Inquire
+          </a>
+        </div>
       </div>
     </div>
   );
@@ -155,10 +215,10 @@ function usePageImageQueue(pages: Page[] | null, view: View) {
     const remainingPages = pages.filter((page) => !visiblePages.includes(page));
 
     (async () => {
-      await loadImages(visiblePages.flatMap(({ imageNames }) => imageNames));
+      await loadImages(visiblePages.flatMap(getPageSketches));
       for (const page of remainingPages) {
         if (isCancelled) return;
-        await loadImages(page.imageNames);
+        await loadImages(getPageSketches(page));
       }
     })();
 
@@ -199,7 +259,7 @@ const NextIcon = () => (
 export default function Book() {
   const bookRef = useRef<FlipBookHandle>(null);
   const { data: pages, isLoading } = usePages();
-  const [openImage, setOpenImage] = useState<OpenImage | null>(null);
+  const [openSketch, setOpenSketch] = useState<OverlaySketch | null>(null);
   const [navigation, setNavigation] = useState({ canGoPrev: false, canGoNext: false });
   const [view, setView] = useState<View>(() => ({ page: 0, visiblePageCount: guessVisiblePageCount() }));
   const [showPageCorners] = useState(canHover);
@@ -225,7 +285,7 @@ export default function Book() {
     });
   }, []);
 
-  const closeImage = useCallback(() => setOpenImage(null), []);
+  const closeSketch = useCallback(() => setOpenSketch(null), []);
 
   // Stable children keep react-pageflip from rebuilding the book; images update inside each page instead.
   const flip = useCallback((direction: SwipeDirection) => {
@@ -235,66 +295,85 @@ export default function Book() {
   }, []);
 
   const bookPages = useMemo(
-    () => pages?.map((page) => <BookPage key={page.id} page={page} onOpenImage={setOpenImage} onSwipe={flip} />),
+    () => pages?.map((page, index) => (
+      <BookPage key={page.id} page={page} index={index} onOpenSketch={setOpenSketch} onSwipe={flip} />
+    )),
     [pages, flip],
   );
 
   if (isLoading) return <Spinner />;
 
+  const pageCount = pages?.length ?? 0;
+  const lastVisiblePage = Math.min(view.page + view.visiblePageCount, pageCount) - 1;
+  const pageIndicator = lastVisiblePage > view.page
+    ? `Pages ${formatPageNumber(view.page)} / ${formatPageNumber(lastVisiblePage)}`
+    : `Page ${formatPageNumber(view.page)}`;
+
   return (
-    <div className={styles.bookWrapper} data-orientation={view.visiblePageCount === 1 ? 'portrait' : 'landscape'}>
-      {!!pages?.length && (
-        <HTMLFlipBook
-          ref={bookRef}
-          className={styles.book}
-          style={BOOK_STYLE}
-          width={450}
-          height={600}
-          size="stretch"
-          minWidth={240}
-          maxWidth={900}
-          minHeight={320}
-          maxHeight={600}
-          usePortrait
-          showCover={false}
-          flippingTime={500}
-          drawShadow={false}
-          startPage={0}
-          startZIndex={0}
-          autoSize
-          maxShadowOpacity={1}
-          mobileScrollSupport
-          clickEventForward
-          useMouseEvents
-          swipeDistance={SWIPE_DISTANCE}
-          showPageCorners={showPageCorners}
-          disableFlipByClick={false}
-          onInit={updateNavigation}
-          onFlip={updateNavigation}
-          onChangeOrientation={updateNavigation}
-        >
-          {bookPages}
-        </HTMLFlipBook>
-      )}
-      <div className={styles.controls}>
-        <button
-          type="button"
-          aria-label="Previous page"
-          disabled={!navigation.canGoPrev}
-          onClick={() => bookRef.current?.pageFlip()?.flipPrev()}
-        >
-          <PrevIcon />
-        </button>
-        <button
-          type="button"
-          aria-label="Next page"
-          disabled={!navigation.canGoNext}
-          onClick={() => bookRef.current?.pageFlip()?.flipNext()}
-        >
-          <NextIcon />
-        </button>
+    <>
+      <div className={styles.pageHeader}>
+        <div className={styles.titleGroup}>
+          <h1 className={styles.title}>Sketchbook</h1>
+          <p className={styles.subtitle}>
+            Original fine-line designs. Each sketch is tattooed once — DM @anastasi.tattoo with the sketch name to claim.
+          </p>
+        </div>
+        {pageCount > 0 && <span className={styles.pageIndicator}>{pageIndicator}</span>}
       </div>
-      {openImage && <ImageOverlay src={openImage.src} alt={openImage.alt} caption={openImage.caption} onClose={closeImage} />}
-    </div>
+      <div className={styles.bookWrapper} data-orientation={view.visiblePageCount === 1 ? 'portrait' : 'landscape'}>
+        {!!pages?.length && (
+          <HTMLFlipBook
+            ref={bookRef}
+            className={styles.book}
+            style={BOOK_STYLE}
+            width={450}
+            height={600}
+            size="stretch"
+            minWidth={240}
+            maxWidth={900}
+            minHeight={320}
+            maxHeight={600}
+            usePortrait
+            showCover={false}
+            flippingTime={500}
+            drawShadow={false}
+            startPage={0}
+            startZIndex={0}
+            autoSize
+            maxShadowOpacity={1}
+            mobileScrollSupport
+            clickEventForward
+            useMouseEvents
+            swipeDistance={SWIPE_DISTANCE}
+            showPageCorners={showPageCorners}
+            disableFlipByClick={false}
+            onInit={updateNavigation}
+            onFlip={updateNavigation}
+            onChangeOrientation={updateNavigation}
+          >
+            {bookPages}
+          </HTMLFlipBook>
+        )}
+        <div className={styles.controls}>
+          <button
+            type="button"
+            aria-label="Previous page"
+            disabled={!navigation.canGoPrev}
+            onClick={() => bookRef.current?.pageFlip()?.flipPrev()}
+          >
+            <PrevIcon />
+          </button>
+          <button
+            type="button"
+            aria-label="Next page"
+            disabled={!navigation.canGoNext}
+            onClick={() => bookRef.current?.pageFlip()?.flipNext()}
+          >
+            <NextIcon />
+          </button>
+        </div>
+        {openSketch && <ImageOverlay sketch={openSketch} onClose={closeSketch} />}
+      </div>
+    </>
   );
 }
