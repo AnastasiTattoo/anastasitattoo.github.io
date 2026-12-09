@@ -1,4 +1,3 @@
-import { PenIcon } from '@/components/Icons/Icons';
 import { INSTAGRAM_URL } from '@/lib/constants';
 import styles from './Footer.module.scss';
 
@@ -8,9 +7,7 @@ export default function Footer() {
       <div className={styles.inner}>
         <div className={styles.brand}>
           <span className={styles.logo}>
-            <span className={styles.logoMark}>
-              <PenIcon />
-            </span>
+            <img className={styles.logoMark} src="/assets/images/logo.png" alt="" />
             <span className={styles.name}>Anastasi.Tattoo</span>
           </span>
           <span className={styles.tagline}>Fine-line &amp; illustrative tattoo studio</span>

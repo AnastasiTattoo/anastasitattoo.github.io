@@ -1,60 +1,179 @@
+@use '../../styles/theme' as *;
+
+$on-parchment: #1a1b21;
+
 .overlay {
+  @include ui-font-scope;
   position: fixed;
   inset: 0;
   z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48px;
-  box-sizing: border-box;
-  background: rgba(12, 22, 44, 0.92);
+  padding: 24px;
+  overflow-y: auto;
+  background: rgba($ui-primary, 0.9);
+
+  @media (max-width: 767px) {
+    padding: 16px;
+  }
 }
 
-.wrapper {
+.panel {
+  width: 100%;
+  max-width: 576px;
+  margin: auto;
   display: flex;
   flex-direction: column;
-  position: relative;
-  max-width: 100%;
-  height: 100%;
-  background: #fff9ed;
+  gap: 24px;
+  padding: 32px;
+  border-radius: 12px;
+  border: 1px solid $ui-outline-variant;
+  background: $ui-parchment;
+  color: $on-parchment;
 
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    flex: 1;
-    object-fit: contain;
+  @media (max-width: 767px) {
+    padding: 24px;
   }
 }
 
-.caption {
-  padding: 12px 20px 16px;
-  text-align: center;
-  font-size: 18px;
-  line-height: 1.4;
-  color: #3a3228;
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.close {
-  position: absolute;
-  top: 16px;
-  right: 20px;
-  padding: 4px 12px;
-  border: none;
-  background: transparent;
-  color: #fff;
-  font-size: 40px;
-  line-height: 1;
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.overlay .title {
+  font-family: $font-display;
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 400;
+  color: $on-parchment;
+}
+
+.overlay .meta,
+.overlay .meta * {
+  font-family: $font-mono;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.2px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: $ui-secondary;
+}
+
+.overlay .meta .unavailable {
+  color: $ui-error;
+}
+
+.overlay .close {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid $ui-outline-variant;
+  background: $ui-surface-lowest;
+  color: $ui-primary;
+  font-size: 16px;
+  transition: background-color $ui-transition, color $ui-transition;
 
   &:hover,
-  &:focus-visible {
-    background: rgba(255, 255, 255, 0.16);
-    color: #fff;
+  &:active {
+    background: $ui-primary;
+    color: #ffffff;
   }
 
-  @media (max-width: 768px) {
-    top: 8px;
-    right: 10px;
+  &:focus-visible {
+    outline: 2px solid $ui-primary;
+    outline-offset: 2px;
+  }
+}
+
+.imageArea {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border-radius: 4px;
+  border: 1px solid $ui-outline-variant;
+  background-color: $ui-parchment;
+  background-image: radial-gradient(rgba($ui-primary, 0.16) 1px, transparent 1px);
+  background-size: 16px 16px;
+
+  img {
+    width: min(320px, 100%);
+    aspect-ratio: 1;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+
+    @media (max-width: 767px) {
+      width: min(288px, 100%);
+    }
+  }
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1px solid rgba($ui-outline-variant, 0.6);
+
+  @media (max-width: 539px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.footerText {
+  font-size: 14px;
+  line-height: 22px;
+  color: rgba($on-parchment, 0.8);
+}
+
+.overlay .claim {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  background: $ui-primary;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color $ui-transition;
+
+  svg {
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+
+  &:hover,
+  &:active {
+    background: $ui-secondary;
+    color: #ffffff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $ui-primary;
+    outline-offset: 2px;
   }
 }

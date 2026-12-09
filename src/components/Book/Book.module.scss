@@ -147,89 +147,308 @@ $paper-grain:
 
 .page {
   box-sizing: border-box;
-  padding: 20px;
+  padding: 24px;
   overflow: hidden;
   background:
     $paper-grain,
     $book-paper;
   border: 1px solid #e7dcc9;
 
-  h2 {
-    font-family: Georgia, serif;
-    color: $leather;
-  }
-
-  > div {
-    max-height: 100%;
+  @media (max-width: 767px) {
+    padding: 16px;
   }
 }
 
-.pageImages {
-  display: flex;
-  flex-wrap: wrap;
+$on-paper: #1a1b21;
+$on-paper-muted: rgba($on-paper, 0.7);
+
+.pageContent {
+  @include ui-font-scope;
   height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.imageButton,
-.imageSlot {
-  width: 50%;
-  height: 33.3333%;
-}
-
-.imageSlot {
+.pageTop,
+.pageBottom {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: $leather;
-  font-size: 32px;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+  color: $on-paper-muted;
 }
 
-.imageButton {
+// On a two-page spread the right page mirrors the left one: page number on the outer edge.
+.bookWrapper[data-orientation='landscape'] .page:global(.--right) .pageTop {
+  flex-direction: row-reverse;
+}
+
+// On a two-page spread only the right page links to Instagram.
+.bookWrapper[data-orientation='landscape'] .page:global(.--left) .inquire {
+  display: none;
+}
+
+.pageContent .pageNumber {
+  flex-shrink: 0;
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+}
+
+.pageName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.pageBottom {
+  padding-top: 8px;
+  border-top: 1px solid rgba($ui-outline-variant, 0.6);
+}
+
+.pageDescription {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.pageContent .inquire {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+  color: $ui-primary;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color $ui-transition;
+
+  &:hover,
+  &:active {
+    color: $ui-secondary;
+  }
+}
+
+.sketches {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pageContent .sketch {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 6px;
+  padding: 10px;
   border: none;
-  background: none;
-  padding: 0;
-  cursor: pointer;
   border-radius: 4px;
-  transition: background-color 0.2s ease;
+  background: none;
+  color: $on-paper;
+  text-align: center;
+  transition: background-color $ui-transition;
   -webkit-tap-highlight-color: transparent;
 
-  // A faint warm shade, like a fingerprint on the paper, instead of the global grey button hover.
-  &:hover,
-  &:focus-visible {
-    background-color: rgba(120, 90, 50, 0.07);
+  &:is(button) {
+    cursor: pointer;
   }
 
-  &:active {
-    background-color: rgba(120, 90, 50, 0.12);
+  &:is(button):hover,
+  &:is(button):focus-visible {
+    background-color: rgba($ui-surface-lowest, 0.8);
+
+    .expandIcon {
+      opacity: 1;
+    }
   }
+
+  &:is(button):active {
+    background-color: rgba($ui-surface-lowest, 0.8);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $ui-primary;
+    outline-offset: -2px;
+  }
+}
+
+.sketchImage {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $ui-secondary;
+  font-size: 24px;
 
   img {
-    display: block;
     width: 100%;
     height: 100%;
-    min-height: 0;
-    flex: 1;
     object-fit: contain;
-    object-position: center;
+    mix-blend-mode: multiply;
   }
+}
 
-  .imageCaption {
-    flex-shrink: 0;
-    max-width: 100%;
-    padding: 2px 4px 0;
-    font-size: 12px;
-    line-height: 1.3;
-    color: #5a4c3a;
-    text-align: center;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
+.expandIcon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  font-size: 14px;
+  color: $ui-secondary;
+  opacity: 0;
+  transition: opacity $ui-transition;
+}
+
+// Red marker cross over sketches that are no longer available.
+.crossOut {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #c1272d;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.crossStroke {
+  stroke-width: 4.2;
+  stroke-opacity: 0.78;
+}
+
+// Thinner, lighter second pass along each stroke, like a marker going over the line twice.
+.crossPass {
+  stroke-width: 1.8;
+  stroke-opacity: 0.45;
+}
+
+.pageContent .sketchName {
+  flex-shrink: 0;
+  max-width: 100%;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: $on-paper;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+
+  @media (max-width: 767px) {
+    font-size: 14px;
+    line-height: 20px;
   }
+}
+
+.pageContent .sketchMeta,
+.pageContent .sketchMeta * {
+  flex-shrink: 0;
+  font-family: $font-mono;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: $ui-secondary;
+}
+
+.pageContent .sketchMeta {
+  max-width: 100%;
+
+  // On narrow pages the availability wraps under the size instead of being cut off.
+  > span {
+    white-space: nowrap;
+  }
+}
+
+.pageContent .sketchMeta .unavailable {
+  color: $ui-error;
+}
+
+.pageHeader {
+  @include ui-font-scope;
+  width: calc(100% - 96px);
+  max-width: 1184px;
+  margin: 0 auto 32px;
+  padding: 8px 0 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid $ui-outline-variant;
+
+  @media (max-width: 767px) {
+    width: calc(100% - 32px);
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 0 24px;
+    margin-bottom: 24px;
+  }
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pageHeader .title {
+  font-family: $font-display;
+  font-size: 44px;
+  line-height: 48px;
+  letter-spacing: -0.25px;
+  font-weight: 400;
+  color: $ui-primary;
+
+  @media (max-width: 767px) {
+    font-size: 28px;
+    line-height: 34px;
+  }
+}
+
+.subtitle {
+  max-width: 65ch;
+  font-size: 14px;
+  line-height: 22px;
+  color: $ui-on-surface-variant;
+}
+
+.pageHeader .pageIndicator {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid $ui-outline-variant;
+  background: $ui-surface-lowest;
+  font-family: $font-mono;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.2px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: $ui-primary;
 }
 
 .controls {
@@ -298,6 +517,21 @@ $paper-grain:
   top: calc(100% + 22px);
   justify-content: center;
   gap: 24px;
+}
+
+// Wide screens: the arrows sit beside the book (book max 960px + 2 × (48px arrow + 24px margin)).
+@media (min-width: 1120px) {
+  .bookWrapper[data-orientation='landscape'] {
+    margin-bottom: 24px;
+
+    .controls {
+      top: 50%;
+      left: -72px;
+      width: calc(100% + 144px);
+      transform: translateY(-50%);
+      justify-content: space-between;
+    }
+  }
 }
 
 .bookWrapper[data-orientation='portrait'] .controls {
