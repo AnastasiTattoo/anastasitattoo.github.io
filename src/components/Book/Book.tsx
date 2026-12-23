@@ -119,8 +119,8 @@ function Sketch({ name, title, size, isAvailable, fallbackAlt, onOpenSketch, onS
     <>
       {title && <span className={styles.sketchName}>{title}</span>}
       <span className={styles.sketchMeta}>
-        {size && <>{size} • </>}
-        <span className={isAvailable ? undefined : styles.unavailable}>{isAvailable ? 'Available' : 'Not Available'}</span>
+        {size && isAvailable && <>{size}</>}
+        {!isAvailable && <span className={styles.unavailable}>Not Available</span>}
       </span>
     </>
   );
