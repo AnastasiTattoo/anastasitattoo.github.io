@@ -303,12 +303,6 @@ export default function Book() {
 
   if (isLoading) return <Spinner />;
 
-  const pageCount = pages?.length ?? 0;
-  const lastVisiblePage = Math.min(view.page + view.visiblePageCount, pageCount) - 1;
-  const pageIndicator = lastVisiblePage > view.page
-    ? `Pages ${formatPageNumber(view.page)} / ${formatPageNumber(lastVisiblePage)}`
-    : `Page ${formatPageNumber(view.page)}`;
-
   return (
     <>
       <div className={styles.pageHeader}>
@@ -318,7 +312,6 @@ export default function Book() {
             Original fine-line designs. Each sketch is tattooed once — DM @anastasi.tattoo with the sketch name to claim.
           </p>
         </div>
-        {pageCount > 0 && <span className={styles.pageIndicator}>{pageIndicator}</span>}
       </div>
       <div className={styles.bookWrapper} data-orientation={view.visiblePageCount === 1 ? 'portrait' : 'landscape'}>
         {!!pages?.length && (
